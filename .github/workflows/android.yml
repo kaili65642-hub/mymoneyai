@@ -19,8 +19,7 @@ jobs:
         shell: bash
         run: |
           set -e
-          ZIP_FILE=$(find . -maxdepth 2 -type f \
-            -iname '*v11*.zip' -print -quit)
+          ZIP_FILE=$(find . -maxdepth 2 -type f -iname '*v11*.zip' -print -quit)
 
           if [ -z "$ZIP_FILE" ]; then
             echo "V11 ZIP file not found"
@@ -30,8 +29,7 @@ jobs:
           mkdir -p source
           unzip -q "$ZIP_FILE" -d source
 
-          SETTINGS=$(find source \
-            -name settings.gradle.kts -print -quit)
+          SETTINGS=$(find source -name settings.gradle.kts -print -quit)
 
           if [ -z "$SETTINGS" ]; then
             echo "settings.gradle.kts not found"
@@ -41,24 +39,24 @@ jobs:
           PROJECT_DIR=$(dirname "$SETTINGS")
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
-          if [ ! -f "$PROJECT_DIR/gradlew" ]; then
-            echo "Gradle wrapper not found in project"
+          if [ ! -d "$PROJECT_DIR/app" ]; then
+            echo "Android app module not found"
             exit 1
           fi
 
-      - name: Set up Java
+      - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Gradle
+      - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
 
       - name: Build Debug APK
-        run: |
-          chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug
+        run: gradle --no-daemon assembleDebug
         working-directory: ${{ env.PROJECT_DIR }}
 
       - name: Upload APK
