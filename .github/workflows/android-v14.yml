@@ -27,6 +27,7 @@ jobs:
         run: |
           test -s FinanceDao.kt
           cp FinanceDao.kt "$PROJECT_DIR/app/src/main/java/com/mymoneyai/app/data/FinanceDao.kt"
+          sed -i '/android:windowLightNavigationBar/d' "$PROJECT_DIR/app/src/main/res/values/styles.xml"
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
